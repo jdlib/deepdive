@@ -31,10 +31,14 @@ public class URIActualTest extends AbstractActualTest
 	{
 		URI uri = new URI("http://example.org:8001/some/path?q1=hello&q2=world&q3#frag");
 		expectThat(uri)
+			.authority("example.org:8001")
 			.isAbsolute()
-			.scheme("http")
+			.fragment("frag")
 			.port(8001)
+			.host().startsWith("ex").back()
 			.host("example.org")
+			.not().isOpaque()
+			.path().endsWith("th").back()
 			.path("/some/path")
 			.query("q1=hello&q2=world&q3")
 			.query().contains("hello").back()
@@ -43,6 +47,7 @@ public class URIActualTest extends AbstractActualTest
 				.value("q2", "world")
 				.value("q3", "")
 				.back()
-			.fragment("frag");
+			.scheme("http")
+			.userInfo(null);
 	}
 }

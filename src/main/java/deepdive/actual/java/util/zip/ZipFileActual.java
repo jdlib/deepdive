@@ -22,6 +22,7 @@ import deepdive.actual.Actual;
 import deepdive.actual.java.lang.LongActual;
 import deepdive.actual.java.lang.StringActual;
 
+
 public class ZipFileActual<BACK,IMPL extends ZipFileActual<BACK,IMPL>> extends Actual<ZipFile,BACK,IMPL>
 {
 	public ZipFileActual(ZipFile value, BACK back)
@@ -38,8 +39,8 @@ public class ZipFileActual<BACK,IMPL extends ZipFileActual<BACK,IMPL>> extends A
 	{
 		return new StringActual<>(value().getComment(), self()).as("comment");
 	}
-	
-	
+
+
 	/**
 	 * Returns a StringActual for the name.
 	 * @param name the name
@@ -57,13 +58,13 @@ public class ZipFileActual<BACK,IMPL extends ZipFileActual<BACK,IMPL>> extends A
 	 * @param expected the expected value
 	 * @return this
 	 */
-    public IMPL name(String expected) 
+    public IMPL name(String expected)
     {
 		expectEqual(expected, value().getName(), "name");
 		return self();
 	}
-	
-    
+
+
 	/**
 	 * Returns a StringActual for the name.
 	 * @return the new actual
@@ -85,7 +86,7 @@ public class ZipFileActual<BACK,IMPL extends ZipFileActual<BACK,IMPL>> extends A
 		return self();
 	}
 
-	
+
 	/**
 	 * Returns a LongActual for the size.
 	 * @return the new actual

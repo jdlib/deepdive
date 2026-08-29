@@ -35,9 +35,9 @@ import deepdive.impl.Value;
  * @param <ELEM> the type of the collection elements
  * @param <T> the type of the collection implementation
  * @param <BACK> the type of the owner of the CollectionActual
- * @param <IMPL> the type of the concrete CollectionActual implementation 
+ * @param <IMPL> the type of the concrete CollectionActual implementation
  */
-public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends CollectionActual<ELEM,T,BACK,IMPL>> 
+public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends CollectionActual<ELEM,T,BACK,IMPL>>
 	extends IterableActual<ELEM,T,BACK,IMPL>
 {
 	/**
@@ -50,10 +50,10 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		super(value, back);
 	}
 
-	
+
 	/**
 	 * Adds the element to the collection.
-	 * @param elem the new element 
+	 * @param elem the new element
 	 * @return this
 	 */
 	@ActualChange
@@ -62,10 +62,10 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		value().add(elem);
 		return self();
 	}
-	
-	
+
+
 	/**
-	 * Adds the element to the collection and asserts that the 
+	 * Adds the element to the collection and asserts that the
 	 * return value of {@link Collection#add(Object)} equals the expected value.
 	 * @param elem an element
 	 * @param expected the expected return value of the add call
@@ -77,8 +77,8 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		expectEqual(expected, value().add(elem), Context.call("add", elem));
 		return self();
 	}
-	
-	
+
+
 	/**
 	 * Asserts that the Collection is null or empty.
 	 * @return this
@@ -86,12 +86,12 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 	@Override public IMPL blank()
 	{
 		T col = valueOrNull();
-		return blank((col == null) || (col.size() == 0)); 
+		return blank((col == null) || (col.size() == 0));
 	}
 
-	
+
 	/**
-	 * Clears the collection. 
+	 * Clears the collection.
 	 * @return this
 	 */
 	@ActualChange
@@ -101,7 +101,7 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		return self();
 	}
 
-	
+
 	/**
 	 * Asserts that the Collection is empty.
 	 * @return this
@@ -111,11 +111,11 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		expectEqual(0, value().size(), "size");
 		return self();
 	}
-	
-	
+
+
 	/**
 	 * Removes an element from the collection.
-	 * @param elem the element 
+	 * @param elem the element
 	 * @return this
 	 */
 	@ActualChange
@@ -125,11 +125,11 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		return self();
 	}
 
-	
+
 	/**
 	 * Removes an element from the collection and asserts that the
 	 * return value of the remove call equals the expected value.
-	 * @param elem the element 
+	 * @param elem the element
 	 * @param expected the expected value
 	 * @return this
 	 */
@@ -140,71 +140,69 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		return self();
 	}
 
-	
+
 	/**
-	 * Returns a builder to replace this CollectionActual with a more 
+	 * Returns a builder to replace this CollectionActual with a more
 	 * specific one.
 	 * @return the builder
 	 */
 	@CheckReturnValue
 	public SwitchTo switchTo()
-    {
-    	return new SwitchTo();
-    }
-    
+	{
+		return new SwitchTo();
+	}
 
-    public class SwitchTo
-    {
-        protected SwitchTo()
-    	{
-    	}
 
-    
-    	public IteratorActual<ELEM,BACK,?> iterator()
-    	{
-    		return new IteratorActual<>(value().iterator(), backOrNull());
-    	}
-    	
-    	
-		public ListActual<ELEM,?,BACK,?> list() 
-    	{
-    		CollectionActual<ELEM,T,BACK,IMPL> a = CollectionActual.this;
-    		return a instanceof ListActual ?
-    			(ListActual<ELEM,?,BACK,?>)a :
-    			new ListActual<>(new ArrayList<>(value()), backOrNull()).as("list");
-    	}
+	public class SwitchTo
+	{
+		protected SwitchTo()
+		{
+		}
 
-    
-    	public SetActual<ELEM,?,BACK,?> set()
-    	{
-    		CollectionActual<ELEM,T,BACK,IMPL> a = CollectionActual.this;
-    		return a instanceof SetActual ?
-    			(SetActual<ELEM,?,BACK,?>)a :
-    			new SetActual<>(Value.collectionToSet(value()), backOrNull()).as("set");
-    	}
-    	
-    	
-    	public StreamActual<ELEM,BACK,?> stream() 
-    	{
-    		return new StreamActual<>(value().stream(), backOrNull()).as("stream");
-    	}
-    }
-	
 
-	@Override protected boolean doesContain(ELEM elem) 
+		public IteratorActual<ELEM, BACK, ?> iterator()
+		{
+			return new IteratorActual<>(value().iterator(), backOrNull());
+		}
+
+
+		public ListActual<ELEM, ?, BACK, ?> list()
+		{
+			CollectionActual<ELEM, T, BACK, IMPL> a = CollectionActual.this;
+			return a instanceof ListActual ? (ListActual<ELEM, ?, BACK, ?>)a
+				: new ListActual<>(new ArrayList<>(value()), backOrNull()).as("list");
+		}
+
+
+		public SetActual<ELEM, ?, BACK, ?> set()
+		{
+			CollectionActual<ELEM, T, BACK, IMPL> a = CollectionActual.this;
+			return a instanceof SetActual ? (SetActual<ELEM, ?, BACK, ?>)a
+				: new SetActual<>(Value.collectionToSet(value()), backOrNull()).as("set");
+		}
+
+
+		public StreamActual<ELEM, BACK, ?> stream()
+		{
+			return new StreamActual<>(value().stream(), backOrNull()).as("stream");
+		}
+	}
+
+
+	@Override protected boolean doesContain(ELEM elem)
 	{
 		return value().contains(elem);
 	}
 
 
-	@Override protected Stream<ELEM> getStream() 
+	@Override protected Stream<ELEM> getStream()
 	{
 		return value().stream();
 	}
 
-	
+
 	@SuppressWarnings("unchecked")
-	@Override protected Set<ELEM> actualAsSet() 
+	@Override protected Set<ELEM> actualAsSet()
 	{
 		T actual = value();
 		if (actual instanceof Set)
@@ -212,13 +210,13 @@ public class CollectionActual<ELEM,T extends Collection<ELEM>,BACK,IMPL extends 
 		else
 		{
 			// LinkedHashSet has predictable iteration order
-			Set<ELEM> set = new LinkedHashSet<>(); 
+			Set<ELEM> set = new LinkedHashSet<>();
 			set.addAll(value());
 			return set;
 		}
 	}
-	
-	
+
+
 	@Override protected int getSize()
 	{
 		return value().size();

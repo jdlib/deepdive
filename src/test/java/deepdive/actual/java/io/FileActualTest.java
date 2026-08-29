@@ -99,6 +99,7 @@ public class FileActualTest extends AbstractActualTest
 				.elems(file.getName())
 				.back()
 			.listFiles(filter)
+				.elem(0).equal(file).back()
 				.elem(0, file)
 				.elems(file)
 				.back()

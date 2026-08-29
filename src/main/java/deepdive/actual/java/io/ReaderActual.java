@@ -25,7 +25,7 @@ import deepdive.impl.NotMustBeOff;
 /**
  * An Actual implementation for {@link Reader} objects.
  */
-public class ReaderActual<T extends Reader,BACK,IMPL extends ReaderActual<T,BACK,IMPL>> extends Actual<T,BACK,IMPL>   
+public class ReaderActual<T extends Reader,BACK,IMPL extends ReaderActual<T,BACK,IMPL>> extends Actual<T,BACK,IMPL>
 {
 	public ReaderActual(T value, BACK back)
 	{
@@ -34,7 +34,7 @@ public class ReaderActual<T extends Reader,BACK,IMPL extends ReaderActual<T,BACK
 
 
 	/**
-	 * Returns a CharContent builder to access the content of the Reader.
+	 * Returns a CharContentBuilder to access the content of the Reader.
 	 * @return the builder
 	 */
 	@CheckReturnValue

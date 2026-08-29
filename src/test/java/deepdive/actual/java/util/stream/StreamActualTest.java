@@ -28,6 +28,8 @@ public class StreamActualTest extends AbstractActualTest
 	@Test public void test()
 	{
 		stream().count$(3);
+		stream().collectTo().array().elems("b", "a", "c");
+		stream().collectTo().array(String[]::new).elems("b", "a", "c");
 		stream().collectTo().count().equal(3);
 		stream().collectTo().findAny().not().isNull();
 		stream().collectTo().findFirst().equal("b");
@@ -35,21 +37,26 @@ public class StreamActualTest extends AbstractActualTest
 		stream().collectTo().set().elems("b", "a", "c");
 		stream().collectTo().max().equal("c");
 		stream().collectTo().min().equal("a");
+		stream().allMatch$(s -> s.length() == 1);
 		stream().anyMatch$(s -> "a".equals(s));
+		stream().noneMatch$(s -> s.length() > 1);
 		stream().not().anyMatch$(s -> "x".equals(s));
-		
+		stream().skip(1).collectTo().list().elems("a", "c");
+		stream().sorted(String::compareTo).collectTo().list().elems("a", "b", "c");
+		stream().limit(2).collectTo().list().elems("b", "a");
+
 		stream().collectTo().map(Collectors.toMap(Function.identity(), String::toUpperCase))
 			.size(3)
 			.value("a", "A");
 	}
-	
-	
+
+
 	private StreamActual<String,?,?> stream()
 	{
 		return stream("b", "a", "c");
 	}
-	
-	
+
+
 	private StreamActual<String,?,?> stream(String... elems)
 	{
 		return new StreamActual<>(Stream.of(elems), null);

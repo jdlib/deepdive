@@ -17,8 +17,9 @@ package deepdive.actual.java.util;
 
 
 import static deepdive.ExpectThat.*;
-import java.util.Arrays;
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 import deepdive.actual.AbstractActualTest;
 
@@ -30,9 +31,32 @@ public class CollectionActualTest extends AbstractActualTest
 {
 	@Test public void test()
 	{
-		Collection<String> col = Arrays.asList("a", "b", "c"); 
-		expectThat(col)
+		// a mutable list, since we are also testing mutators of CollectionActual
+		List<String> list = new ArrayList<>();
+		Collections.addAll(list, "a", "b", "c");
+
+		// testing CollectionActual methods
+		// but using a ListActual to verify setter effect using ListActual.elems
+		ListActual<String,?,?,?> a = expectThat(list)
 			.not().empty()
-			.contains("a");
+			.contains("a")
+			.size(3)
+			.remove("c")
+			.elems("a", "b")
+			.remove("x", false)
+			.add("d")
+			.add("e", true)
+			.elems("a", "b", "d", "e")
+			.clear()
+			.size(0);
+
+			a.switchTo()
+				.list().same(list);
+			a.switchTo()
+				.set().size(0);
+			a.switchTo()
+				.stream().count$(0);
+			a.switchTo()
+				.iterator().not().hasNext();
 	}
 }

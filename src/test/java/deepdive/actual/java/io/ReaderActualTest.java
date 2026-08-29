@@ -27,7 +27,7 @@ public class ReaderActualTest extends AbstractActualTest
 {
 	@Test public void test() throws IOException
 	{
-		StringReader r = new StringReader("abc");
-		expectThat(r).read().to().string().equal("abc");
+		expectThat(new StringReader("abc")).read().to().string().equal("abc");
+		expectThat(new StringReader("abc")).read().max(2).to().string().equal("ab");
 	}
 }

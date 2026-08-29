@@ -19,6 +19,7 @@ package deepdive.actual.java.util.zip;
 import static deepdive.ExpectThat.*;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.junit.Test;
 import deepdive.actual.AbstractActualTest;
@@ -30,14 +31,25 @@ public class ZipFileActualTest extends AbstractActualTest
 	public void test() throws Exception
 	{
 		File file 		= new File(getClass().getResource("test.zip").toURI());
-		ZipFile zipFile = new ZipFile(file); 
-		
+		ZipFile zipFile = new ZipFile(file);
+
 		ZipFileActual<?,?> actual = expectThat(zipFile);
 		actual
+			.comment().isNull().back()
 			.name(file.getPath())
+			.name().equal(file.getPath()).back()
 			.size(5)
+			.size().equal(5).back()
 			.entry("d1/")
+				.comment().isNull().back()
+				.compressedSize().equal(0).back()
 				.isDirectory(true)
+				.crc().equal(0).back()
+				.method(ZipEntry.STORED)
+				.name("d1/")
+				.name().equal("d1/").back()
+				.size().equal(0).back()
+				.time().not().equal(0).back()
 				.back()
 			.entry("d1/d2/c.txt")
 				.isDirectory(false)

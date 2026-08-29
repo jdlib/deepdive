@@ -30,10 +30,16 @@ public class URLActualTest
 	{
 		URL url = new URL("http://example.org:8001/some/path?q1=hello&q2=world&q3#frag");
 		expectThat(url)
+			.authority("example.org:8001")
+			.defaultPort(80)
+			.externalForm("http://example.org:8001/some/path?q1=hello&q2=world&q3#frag")
+			.file("/some/path?q1=hello&q2=world&q3")
+			.host("example.org")
+			.host().equal("example.org").back()
+			.path("/some/path")
+			.path().equal("/some/path").back()
 			.protocol("http")
 			.port(8001)
-			.host("example.org")
-			.path("/some/path")
 			.query("q1=hello&q2=world&q3")
 			.query().contains("hello").back()
 			.queryMap()
@@ -41,6 +47,7 @@ public class URLActualTest
 				.value("q2", "world")
 				.value("q3", "")
 				.back()
-			.ref("frag");
+			.ref("frag")
+			.userInfo(null);
 	}
 }

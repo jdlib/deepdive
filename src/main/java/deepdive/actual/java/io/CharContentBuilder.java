@@ -56,7 +56,7 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 		 */
 		public StringActual<BACK,?> string() throws E, IOException;
 
-		
+
 		/**
 		 * Reads the content, splits it into lines and returns a StringListActual for these lines.
 		 * @return the new actual
@@ -65,7 +65,7 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 		 */
 		public StringListActual<?,BACK,?> lines() throws E, IOException;
 
-		
+
 		/**
 		 * Reads the content, splits it into lines and returns a StringIteratorActual for these lines.
 		 * @return the new actual
@@ -74,7 +74,7 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 		 */
 		public StringIteratorActual<BACK,?> lineIterator() throws E, IOException;
 
-	
+
 		/**
 		 * Reads the content, splits it into lines and returns a StreamActual for these lines.
 		 * @return the new actual
@@ -83,23 +83,23 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 		 */
 		public StreamActual<String,BACK,?> lineStream() throws E, IOException;
 	}
-	
-	
+
+
 	public static <BACK> CharContentBuilder<BACK,RuntimeException> of(BACK back, boolean close, Reader reader)
 	{
 		DDCheck.notNull(reader, "reader");
 		return of(back, close, () -> reader);
 	}
-	
-	
+
+
 	public static <BACK> CharContentBuilder<BACK,RuntimeException> of(BACK back, boolean close, InputStream in, Charset charset)
 	{
 		DDCheck.notNull(in, "in");
 		DDCheck.notNull(charset, "charset");
 		return of(back, close, () -> new InputStreamReader(in, charset));
 	}
-	
-	
+
+
 	public static <BACK> CharContentBuilder<BACK,IOException> of(BACK back, File file, Charset charset)
 	{
 		DDCheck.notNull(file, "file");
@@ -107,12 +107,12 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 		return of(back, true, () -> new InputStreamReader(new FileInputStream(file), charset));
 	}
 
-	
+
 	public static <BACK,E extends Exception> CharContentBuilder<BACK,E> of(BACK back, boolean close, CheckedSupplier<Reader,E> readerSupplier)
 	{
 		return new CharContentBuilderImpl<>(back, close, readerSupplier, 0);
 	}
-	
+
 
 	/**
 	 * Limits the content size to the given maximum length.
@@ -125,12 +125,12 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 		max_ = max;
 		return this;
 	}
-	
-	
+
+
 	@CheckReturnValue
 	public abstract To<BACK,E> to();
-	
-	
+
+
 	/**
 	 * Reads the content of a Reader into a String.
 	 * @param reader the Reader
@@ -142,7 +142,7 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 	{
 		DDCheck.notNull(reader, "reader");
 		StringBuilder sb = new StringBuilder();
-		
+
 		long toRead = max <= 0 ? Long.MAX_VALUE : max;
 		char[] buffer = new char[2048];
 		while (toRead > 0)
@@ -152,14 +152,15 @@ public abstract class CharContentBuilder<BACK,E extends Exception>
 				toRead = 0;
 			else
 			{
-				sb.append(buffer, 0, read);
-				toRead -= read;
+				int n = (int)Math.min(read, toRead);
+				sb.append(buffer, 0, n);
+				toRead -= n;
 			}
 		}
 		return sb.toString();
 	}
 
-	
+
 	protected long max_;
 }
 
@@ -168,9 +169,9 @@ class CharContentBuilderImpl<BACK,E extends Exception> extends CharContentBuilde
 {
 	CharContentBuilderImpl(BACK back, boolean close, CheckedSupplier<Reader,E> readerSupplier, long max)
 	{
-		back_ 				= back;
-		close_				= close;
-		readerSupplier_   	= DDCheck.notNull(readerSupplier, "readerSupplier");
+		back_ 			= back;
+		close_			= close;
+		readerSupplier_	= DDCheck.notNull(readerSupplier, "readerSupplier");
 		max_				= max;
 	}
 
@@ -179,15 +180,15 @@ class CharContentBuilderImpl<BACK,E extends Exception> extends CharContentBuilde
 	{
 		return this;
 	}
-	
-	
-	
+
+
+
 	@Override public StringActual<BACK,?> string() throws E, IOException
 	{
 		return new StringActual<>(read(), back_).as("string");
 	}
-	
-	
+
+
 	@Override public StringListActual<?,BACK,?> lines() throws E, IOException
 	{
 		// don't use Arrays.asList since we want a modifiable list
@@ -196,25 +197,25 @@ class CharContentBuilderImpl<BACK,E extends Exception> extends CharContentBuilde
 		return new StringListActual<>(list, back_).as("lines");
 	}
 
-	
+
 	@Override public StringIteratorActual<BACK,?> lineIterator() throws E, IOException
 	{
 		return new StringIteratorActual<>(Value.arrayIterator(readLines()), back_).as("lineIterator");
 	}
 
-	
+
 	@Override public StreamActual<String,BACK,?> lineStream() throws E, IOException
 	{
 		return new StreamActual<>(Stream.of(readLines()), back_).as("lineStream");
 	}
-	
-	
+
+
 	private String[] readLines() throws E, IOException
 	{
 		return StringActual.splitLines(read());
 	}
 
-	
+
 	private String read() throws E, IOException
 	{
 		Reader reader = null;
@@ -229,8 +230,8 @@ class CharContentBuilderImpl<BACK,E extends Exception> extends CharContentBuilde
 				reader.close();
 		}
 	}
-	
-	
+
+
 	private final BACK back_;
 	private final CheckedSupplier<Reader,E> readerSupplier_;
 	private final boolean close_;

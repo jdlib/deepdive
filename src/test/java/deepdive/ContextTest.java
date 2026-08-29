@@ -27,11 +27,11 @@ public class ContextTest extends AbstractTest
 	{
 		ExpectInterface a = getExpect(null);
 		expectNull(a.getContext());
-		
+
 		a = a.getExpect("1");
 		expectSame("1", a.getContext());
-		
-		StringActual<?,?> s = expectThat("a"); 
+
+		StringActual<?,?> s = expectThat("a");
 		failAssert(() -> s.indexOf('b', 0)).msgLines(
 			"String=<a>.indexOf(b)",
 			"expected: 0",
@@ -40,11 +40,52 @@ public class ContextTest extends AbstractTest
 			"String=<a>.length=<1>",
 			"expected: 5",
 			"but was : 1");
-		
+
 		failAssert(() -> expectThat(new String[] { "a", "b"}).elem(0).toStringActual().length().greater(5)).msgLines(
 			"String[]=<[a, b]>.elem[0]=<a>.toString=<a>.length=<1>",
 			"expected to be > than: 5",
 			"but was              : 1");
 	}
 
+
+	@Test public void testContextVariants()
+	{
+		expectEqual("[1]", Context.indexed(1).toString());
+		expectEqual("what[1]", Context.indexed("what", 1).toString());
+		expectEqual("what[a]", Context.indexed("what", Character.valueOf('a')).toString());
+	}
+
+
+	@Test public void testContextConcat()
+	{
+		expectEqual("a.b", Context.concat("a", "b").toString());
+	}
+
+
+	@Test public void testContextOfObject()
+	{
+		expectNull(Context.ofObject(null));
+		expectEqual("21", Context.ofObject(Integer.valueOf(21)).toString());
+	}
+
+
+	@Test public void testContextOfSupplier()
+	{
+		expectNull(Context.ofSupplier(null));
+		expectEqual("?", Context.ofSupplier(() -> null).toString());
+		expectEqual("x", Context.ofSupplier(() -> "x").toString());
+	}
+
+
+	@Test public void testContextFormat()
+	{
+		expectNull(Context.format(null, 7));
+		expectEqual("007", Context.format("%03d", 7).toString());
+	}
+
+
+	@Test public void testContextSubSequence()
+	{
+		expectEqual("bc", Context.ofObject("abcd").subSequence(1, 3).toString());
+	}
 }
