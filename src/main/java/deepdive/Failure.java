@@ -34,7 +34,7 @@ import deepdive.impl.StmtTemplate.Input;
 /**
  * Failure is a builder class to construct and finally throw assertion errors
  * for failed assertions.
- * It collects 
+ * It collects
  * <ul>
  * <li>defining parts of the error message
  * <li>optional: an expected and actual value, to be stored in the assertion error
@@ -42,8 +42,8 @@ import deepdive.impl.StmtTemplate.Input;
  * </ul>
  * At the end of the build process you would throw the assertion error by calling
  * {@link #throwError()}.
- * <p>    
- * The error message consists of the context part, describing the context 
+ * <p>
+ * The error message consists of the context part, describing the context
  * in which the assertion was made, and statements describing details of the failed assertion.<br>
  * The context is derived from the {@link ExpectBase} object which issued the assertion
  * and can be augmented by additional {@link #addContext(CharSequence) contexts}.<br>
@@ -58,13 +58,13 @@ import deepdive.impl.StmtTemplate.Input;
  * which can be overriden if you want to deploy special formatting.
  * <p>
  * The creation of the thrown assertion error is forwarded to the current {@link ErrorFactory#get() ErrorFactory}
- * which can be overriden if you want different assertion errors to be thrown.   
+ * which can be overriden if you want different assertion errors to be thrown.
  */
 public class Failure
 {
 	/**
 	 * Creates a new Failure.
-	 * @param base optional: the ExpectBase which defines the base context of the failure.  
+	 * @param base optional: the ExpectBase which defines the base context of the failure.
 	 */
 	public Failure(ExpectBase base)
 	{
@@ -72,10 +72,10 @@ public class Failure
 		ExpectBase.addContexts(base, this::addContext);
 	}
 
-	
+
 	/**
 	 * Adds a context description to the Failure
-	 * @param context a context description  
+	 * @param context a context description
 	 * @return this
 	 */
 	public Failure addContext(CharSequence context)
@@ -84,11 +84,11 @@ public class Failure
 			contexts_.add(context);
 		return this;
 	}
-	
-	
+
+
 	/**
 	 * Adds a Stmt to the Failure.
-	 * @param stmt the Stmt  
+	 * @param stmt the Stmt
 	 * @return this
 	 */
 	public Failure addStmt(Stmt stmt)
@@ -101,11 +101,11 @@ public class Failure
 		}
 		return this;
 	}
-	
-	
+
+
 	/**
 	 * Adds a Stmt consisting of the given text to the Failure
-	 * @param text the Stmt text  
+	 * @param text the Stmt text
 	 * @return this
 	 */
 	public Failure addStmt(String text)
@@ -113,10 +113,10 @@ public class Failure
 		return addStmt(new Stmt(text));
 	}
 
-	
+
 	/**
 	 * Adds a Stmt consisting of the given text and value to the Failure
-	 * @param text the Stmt text  
+	 * @param text the Stmt text
 	 * @param value the Stmt value
 	 * @return this
 	 */
@@ -124,8 +124,8 @@ public class Failure
 	{
 		return addStmt(new Stmt(text, value));
 	}
-	
-	
+
+
 	/**
 	 * Evaluates the template and adds the resulting Stmts to the Failure
 	 * @param template a template
@@ -141,8 +141,8 @@ public class Failure
 		template.getStmts(data, this::addStmt);
 		return this;
 	}
-	
-	
+
+
 	/**
 	 * Shortcut: Adds statements about expected and actual value not being equal
 	 * to the failure. This also logs additional detail about the recognized
@@ -155,72 +155,71 @@ public class Failure
 	 * @return this
 	 * @see Difference
 	 */
-    public Failure equalness(Object expected, Object actual, Object delta, Not not)
-    {
-    	setExpectedActual(expected, actual);
-    	if (not.isOff())
-    	{
-        	notEqualImpl(null, expected, actual, delta);
-        	int stmtSize = stmts_.size();
-        	indentValueLines_ = true;
-        	Difference.get().log(new Log(), expected, actual);
-        	indentValueLines_ = false;
-        	if (stmts_.size() > stmtSize)
-        		stmts_.add(stmtSize, new Stmt("differences"));
-    	}
-    	else
-    		addStmt("expected not", expected);
-    	return this;
-    }
-    
+	public Failure equalness(Object expected, Object actual, Object delta, Not not)
+	{
+		setExpectedActual(expected, actual);
+		if (not.isOff())
+		{
+			notEqualImpl(null, expected, actual, delta);
+			int stmtSize = stmts_.size();
+			indentValueLines_ = true;
+			Difference.get().log(new Log(), expected, actual);
+			indentValueLines_ = false;
+			if (stmts_.size() > stmtSize)
+				stmts_.add(stmtSize, new Stmt("differences"));
+		}
+		else
+			addStmt("expected not", expected);
+		return this;
+	}
+
 
 	// Shortcut: Adds a "expected &lt;what&gt;: &lt;expected&gt;, but was &lt;what>: &lt;actual&gt;".
-    private void notEqualImpl(String what, Object expected, Object actual, Object delta)
-    {
-       	Pair<String,String> disambiguated = Value.format(expected, actual);
-    	addStmt(concat("expected", what), disambiguated.v1);
-    	if (delta != null)
-    		addStmt("within delta", delta);
-    	addStmt(concat("but was ", what),  disambiguated.v2);
-    }
-    
-    
+	private void notEqualImpl(String what, Object expected, Object actual, Object delta)
+	{
+		Pair<String, String> disambiguated = Value.format(expected, actual);
+		addStmt(concat("expected", what), disambiguated.v1);
+		if (delta != null)
+			addStmt("within delta", delta);
+		addStmt(concat("but was ", what), disambiguated.v2);
+	}
+
+
 	private static String concat(String s, String optional)
 	{
 		return optional != null ? s + ' ' + optional : s;
 	}
-	
-	
-   /**
+
+
+	/**
 	 * Shortcut: Adds a "expected: &lt;expected&gt;, but was: &lt;actual&gt;".
 	 * @param expected the expected value
 	 * @param actual the actual value
 	 * @param not the not used
 	 * @return this
 	 */
-    public Failure sameness(Object expected, Object actual, Not not)
-    {
-    	setExpectedActual(expected, actual);
-    	if (not.isOff())
-    	{
-           	Pair<String,String> disambiguated = Value.format(expected, actual);
-           	expected = disambiguated.v1;
-           	actual   = disambiguated.v2;
-    	}
+	public Failure sameness(Object expected, Object actual, Not not)
+	{
+		setExpectedActual(expected, actual);
+		if (not.isOff())
+		{
+			Pair<String, String> disambiguated = Value.format(expected, actual);
+			expected = disambiguated.v1;
+			actual = disambiguated.v2;
+		}
 		addStmts(StmtTemplate.ASSERT_SAME, expected, actual, not, null);
 		return this;
-    }
-    
-    
+	}
+
+
 	public Failure notOn()
 	{
-		return addStmt("not() was called but no assertion was made to clear not mode"); 
+		return addStmt("not() was called but no assertion was made to clear not mode");
 	}
-    
-    
-    
-    private class Log implements Difference.Log
-    {
+
+
+	private class Log implements Difference.Log
+	{
 		@Override public void add(String text)
 		{
 			addStmt(text);
@@ -235,38 +234,38 @@ public class Failure
 		{
 			Failure.this.notEqualImpl(what, expected, actual, null);
 		}
-    }
-    
-    
-    private void setExpectedActual(Object expected, Object actual)
-    {
-    	expected_ 			= expected;
-    	actual_	  			= actual;
-    	hasExpectedActual_	= true;
-    }
-    
-    
-    /**
-     * Specifies the cause of the failure.
-     * @param cause the cause
-     * @return this
-     */
-    public Failure cause(Throwable cause)
-    {
-    	cause_ = cause;
-    	return this;
-    }
-    
-    
-    /**
-     * Creates the assertion error.
-     * If the assertion is executed in soft mode, i.e. inside an {@link ExpectStatic#expectAll(deepdive.function.CheckedConsumer) expectAll}
-     * or {@link Actual#all(deepdive.function.CheckedConsumer)} call, the error is not thrown yet, but collected.
-     * In this case null is returned.
-     * @param <RET> a generic return type to make it easier for callers to return an result to their respective caller
-     * 		if the error is actually not thrown
-     * @return returns null in case no error is thrown  
-     */
+	}
+
+
+	private void setExpectedActual(Object expected, Object actual)
+	{
+		expected_			= expected;
+		actual_ 				= actual;
+		hasExpectedActual_	= true;
+	}
+
+
+	/**
+	 * Specifies the cause of the failure.
+	 * @param cause the cause
+	 * @return this
+	 */
+	public Failure cause(Throwable cause)
+	{
+		cause_ = cause;
+		return this;
+	}
+
+
+	/**
+	 * Creates the assertion error. If the assertion is executed in soft mode, i.e. inside an
+	 * {@link ExpectStatic#expectAll(deepdive.function.CheckedConsumer) expectAll} or
+	 * {@link Actual#all(deepdive.function.CheckedConsumer)} call, the error is not thrown yet, but collected.
+	 * In this case null is returned.
+	 * @param <RET> a generic return type to make it easier for callers to return an result to their
+	 * 		respective caller if the error is actually not thrown
+	 * @return returns null in case no error is thrown
+	 */
 	public <RET> RET throwError()
 	{
 		AssertionError error = ErrorFactory.get().create(toString(), cause_, hasExpectedActual_, expected_, actual_);
@@ -277,7 +276,7 @@ public class Failure
 		return null;
 	}
 
-	
+
 	/**
 	 * Returns the error message of this Failure.
 	 */
@@ -285,8 +284,8 @@ public class Failure
 	{
 		return ErrorFormat.get().buildMsg(contexts_, stmts_);
 	}
-	
-	
+
+
 	private final List<Stmt> stmts_ = new ArrayList<>();
 	private final List<CharSequence> contexts_ = new ArrayList<>();
 	private final Checkpoint checkpoint_;
