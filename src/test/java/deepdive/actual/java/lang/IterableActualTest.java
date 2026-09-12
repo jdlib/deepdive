@@ -21,6 +21,7 @@ public class IterableActualTest extends AbstractActualTest
 				.noneOf("x", "y")
 				.someOf("a", "b")
 				.back()
+			.count(s -> s.length() == 1).equal(1).back()
 			.iterator()
 				.hasNext()
 				.back()

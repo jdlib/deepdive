@@ -30,9 +30,12 @@ public class PathActualTest extends AbstractActualTest
 {
 	@Test public void test()
 	{
-		Path path = new File(".").toPath();
+		File file = new File(".");
+		Path path = file.toPath();
 
 		expectThat(path)
+			.file().equal(file).back()
+			.endsWith(file.getName())
 			.endsWith(path)
 			.nameCount(path.getNameCount())
 			.uri()
