@@ -18,11 +18,20 @@ package deepdive;
 
 import static deepdive.ExpectThat.*;
 import org.junit.Test;
+import org.opentest4j.MultipleFailuresError;
 import deepdive.function.CheckedRunnable;
 
 
 public class ExpectProtectedTest extends ExpectProtected
 {
+	@Test public void testMisc()
+	{
+		expectFalse(false);
+		expectSame("a", expectNotNull("a"));
+		expectError(() -> fail()).isA(AssertionError.class).message("fail");
+	}
+
+
 	@Test public void testEqual()
 	{
 		expectEqual(true, true);
@@ -59,8 +68,15 @@ public class ExpectProtectedTest extends ExpectProtected
 		testEqualFailure(() -> expectEqual('a', 'b'));
 		testEqualFailure(() -> expectEqual(1.0, 2.0, 0.1));
 		testEqualFailure(() -> expectEqual(1.0, Double.valueOf(2.0), 0.1));
+		testEqualFailure(() -> expectEqual(1.0, null, 0.1));
 		testEqualFailure(() -> expectEqual(1.0f, 2.0f, 0.1f));
 		testEqualFailure(() -> expectEqual((short)1, (short)2));
+
+		MultipleFailuresError mfe = expectError(() -> expectAll(test -> {
+			test.expectEqual(true, false);
+			test.expectEqual(true, Boolean.FALSE);
+		})).isA(MultipleFailuresError.class).valueCast(MultipleFailuresError.class);
+		expectEqual(2, mfe.getFailures().size());
 	}
 
 

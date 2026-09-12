@@ -18,6 +18,7 @@ package deepdive.actual.java.util;
 
 import static deepdive.ExpectThat.*;
 import static deepdive.actual.Narrows.*;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.Test;
@@ -45,6 +46,7 @@ public class ListActualTest extends AbstractActualTest
 			.elem(2, "def")
 			.elems("a", "bc", "def")
 			.indexOf("bc", 1)
+			.indexOutOfBounds(14)
 			.indexValid(1)
 			.lastIndexOf("a", 0)
 			.not().elems("x")
@@ -137,5 +139,25 @@ public class ListActualTest extends AbstractActualTest
 			;
 //		.elem(0).narrow(Narrows.string()).isLowerCase().back()
 //		.elem(1).narrow(Narrows.string()).isLowerCase().back();
+	}
+
+
+	@Test public void testSetters()
+	{
+		ArrayList<String> list = new ArrayList<>();
+		list.add("a");
+		expectThat(list)
+			.elems("a")
+			.add(1, "x")
+			.elems("a", "x")
+			.set(1, "b")
+			.elems("a", "b")
+			.remove(0)
+			.elems("b")
+			.add(1, "a")
+			.elems("b", "a")
+			.sort(null)
+			.elems("a", "b")
+			.remove(0, "a");
 	}
 }
