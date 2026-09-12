@@ -61,9 +61,9 @@ public class CharArrayActualTest extends AbstractActualTest
 			.blank();
 
 		failAssert(() -> expectThat(new char[] { 'a', '5' }).elems('a', '4')).msgLines(
-			"char[]=<[a, 5]>",
-			"expected: [a, 4]",
-			"but was : [a, 5]",
+			"char[]=<['a', '5']>",
+			"expected: ['a', '4']",
+			"but was : ['a', '5']",
 			"differences",
 			"- expected [1]: 4",
 			"- but was  [1]: 5");
