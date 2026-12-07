@@ -73,7 +73,6 @@ public class MethodActualTest extends AbstractActualTest
 	}
 
 
-	@SuppressWarnings("unused")
 	protected synchronized static Integer other() throws UnsupportedOperationException
 	{
 		return null;

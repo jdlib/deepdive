@@ -128,6 +128,7 @@ public class ArrayActualTest extends AbstractActualTest
 	}
 
 
+	@SuppressWarnings("boxing")
 	@Test public void testNonStringArray()
 	{
 		ArrayActual<Integer,?,?> a = expectThat(new Integer[] { 2, 1 })

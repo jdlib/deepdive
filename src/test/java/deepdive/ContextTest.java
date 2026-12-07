@@ -77,6 +77,7 @@ public class ContextTest extends AbstractTest
 	}
 
 
+	@SuppressWarnings("boxing")
 	@Test public void testContextFormat()
 	{
 		expectNull(Context.format(null, 7));
